@@ -114,7 +114,8 @@
     {%- block page_header %}
     <section>
       {%- if page.title %}
-      <h2 class="page-title"{% if page.date and page.year < 2015 %} lang="sv"{% endif %}>{{ page.title }}</h2>
+      {#- The span hugs the text, so the heading's padding stays out of the morph. #}
+      <h2 class="page-title"{% if page.date and page.year < 2015 %} lang="sv"{% endif %}><span class="page-title-text" style="{{ macros::title_transition(page=page) }}">{{ page.title }}</span></h2>
       {%- elif section.title %}
       <h2 class="page-title">{{ section.title }}</h2>
       {%- endif %}

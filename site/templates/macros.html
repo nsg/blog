@@ -40,6 +40,11 @@
 {%- endif -%}
 {%- endmacro excerpt %}
 
+{# Shared by a post card's title and its post's heading, see transitions.scss. #}
+{% macro title_transition(page) -%}
+view-transition-name: title-{{ page.path | slugify }}; view-transition-class: post-title
+{%- endmacro title_transition %}
+
 {% macro post_preview(page) %}
       <article class="post-card">
         <a href="{{ page.permalink }}" class="post-card-inner">
@@ -82,7 +87,7 @@
               {{ page.date | date(format="%B %d, %Y") }}
             </time>
             {%- endif %}
-            <h2 class="post-card-title"{% if page.date and page.year < 2015 %} lang="sv"{% endif %}>{{ page.title }}</h2>
+            <h2 class="post-card-title" style="{{ self::title_transition(page=page) }}"{% if page.date and page.year < 2015 %} lang="sv"{% endif %}>{{ page.title }}</h2>
             <div class="post-card-excerpt"{% if page.date and page.year < 2015 %} lang="sv"{% endif %}>
               {{- self::excerpt(content=page.content, limit=150) | safe -}}
             </div>

@@ -1,0 +1,35 @@
+// View transitions, see https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API
+// Browsers without support, and readers who ask for less motion, get the
+// plain page loads and theme switch.
+
+@media (prefers-reduced-motion: no-preference) {
+    // Crossfade between pages on the site.
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+::view-transition-group(root) {
+    animation-duration: 0.25s;
+}
+
+// A post card title and the heading of its post share a name, so the title
+// moves into place when a card is opened, and back when returning.
+::view-transition-group(.post-title) {
+    animation-duration: 0.35s;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+// Keeps the text in one box even when the title wraps, so that it can be
+// captured as a single snapshot.
+.page-title-text {
+    display: inline-block;
+}
+
+// Scale the text snapshots by height only, stretching them to the box
+// would squash the letters when the title wraps differently.
+::view-transition-old(.post-title),
+::view-transition-new(.post-title) {
+    width: auto;
+    height: 100%;
+}
