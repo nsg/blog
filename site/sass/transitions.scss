@@ -3,41 +3,126 @@
 // plain page loads and theme switch.
 
 @media (prefers-reduced-motion: no-preference) {
-    // Crossfade between pages on the site.
+    // Animate navigation between pages on the site.
     @view-transition {
         navigation: auto;
     }
 }
 
-::view-transition-group(root) {
-    animation-duration: 0.25s;
+// The masthead and the menu look the same on every page, so they stay
+// put, above everything else, while the rest of the page changes.
+header.site-header {
+    view-transition-name: site-header;
 }
 
-// A post card title and the heading of its post share a name, so the title
-// moves into place when a card is opened, and back when returning.
-::view-transition-group(.post-title) {
-    animation-duration: 0.35s;
-    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+nav {
+    view-transition-name: site-nav;
 }
 
-// Keeps the text in one box even when the title wraps, so that it can be
-// captured as a single snapshot.
-.page-title-text {
-    display: inline-block;
+::view-transition-group(site-header),
+::view-transition-group(site-nav) {
+    z-index: 1;
 }
 
-// Scale the text snapshots by height only, stretching them to the box
-// would squash the letters when the title wraps differently.
-::view-transition-old(.post-title),
-::view-transition-new(.post-title) {
-    width: auto;
-    height: 100%;
+::view-transition-group(site-header),
+::view-transition-group(site-nav),
+::view-transition-new(site-header),
+::view-transition-new(site-nav) {
+    animation: none;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(site-nav) {
+    display: none;
+}
+
+// Between other pages the old page fades away quickly and the new one rises
+// into place, rather than the two showing through each other. A post left
+// for a page without its card goes the same way.
+::view-transition-old(root),
+::view-transition-old(post-card):only-child {
+    animation: 0.12s ease-out both vt-fade-out;
+}
+
+::view-transition-new(root) {
+    animation: 0.3s cubic-bezier(0.2, 0, 0, 1) 0.06s both vt-rise-in;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(post-card),
+::view-transition-new(post-card) {
+    mix-blend-mode: normal;
+}
+
+// An opened post card becomes a sheet that grows to cover the page, with
+// the post appearing inside it, and shrinks back into the card on the way
+// back. The template in base.html names the two and sets the type.
+:active-view-transition-type(card-open, card-close) {
+    &::view-transition-group(post-card) {
+        animation-duration: 0.45s;
+        animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+        overflow: clip;
+        border-radius: 0.75rem;
+        background-color: var(--bg-color);
+        box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 0.3);
+    }
+
+    // The side that is going away fades out first, then the other fades in.
+    &::view-transition-old(post-card) {
+        animation: 0.15s ease-out both vt-fade-out;
+    }
+
+    &::view-transition-new(post-card) {
+        animation: 0.25s ease-out 0.08s both vt-fade-in;
+    }
+}
+
+// Opening: the list stays under the growing sheet until the post covers it.
+:active-view-transition-type(card-open) {
+    &::view-transition-old(root) {
+        animation: none;
+    }
+
+    &::view-transition-new(root) {
+        animation: 0.15s linear 0.3s both vt-fade-in;
+    }
+}
+
+// Closing: the list comes back around the shrinking sheet.
+:active-view-transition-type(card-close) {
+    &::view-transition-old(root) {
+        animation: none;
+    }
+
+    &::view-transition-new(root) {
+        animation: 0.3s ease-out both vt-fade-in;
+    }
+}
+
+@keyframes vt-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes vt-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes vt-rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(1.5rem);
+    }
 }
 
 // The theme toggle reveals the new theme in a circle from the switch, see
 // update_theme() in main.js. The page's own colour transitions are held
-// back so the new snapshot already has the final colours, and the titles
-// lose their names so they are revealed with the rest of the page.
+// back so the new snapshot already has the final colours, and nothing is
+// named so that the whole page is revealed at once.
 html.theme-switching {
     &,
     * {
@@ -51,6 +136,5 @@ html.theme-switching {
     &::view-transition-old(root),
     &::view-transition-new(root) {
         animation: none;
-        mix-blend-mode: normal;
     }
 }

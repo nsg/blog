@@ -14,6 +14,52 @@
       // Store initial theme state for toggle initialization
       window.__initialTheme = theme;
     })();
+
+    // An opened post card grows into the post, and the post shrinks back
+    // into its card on the way back, see transitions.scss. The card on the
+    // list and the <body> of the post share a name while the browser moves
+    // between them. In the <head>, the page must be named before its first
+    // frame.
+    (function() {
+      function find_card(path) {
+        for (const link of document.querySelectorAll(".post-card-inner")) {
+          if (new URL(link.href).pathname === path) return link.closest(".post-card");
+        }
+        return null;
+      }
+
+      function name_during(transition, element) {
+        element.style.viewTransitionName = "post-card";
+        transition.finished.finally(() => element.style.viewTransitionName = "");
+      }
+
+      addEventListener("pageswap", (event) => {
+        if (!event.viewTransition || !event.activation) return;
+        const to = new URL(event.activation.entry.url).pathname;
+        const card = find_card(to);
+        if (card) {
+          sessionStorage.setItem("opened-card", to);
+          name_during(event.viewTransition, card);
+        } else if (document.querySelector(".post-content")) {
+          name_during(event.viewTransition, document.body);
+        }
+      });
+
+      addEventListener("pagereveal", (event) => {
+        const opened = sessionStorage.getItem("opened-card");
+        sessionStorage.removeItem("opened-card");
+        if (!event.viewTransition || !window.navigation || !navigation.activation) return;
+        const from = navigation.activation.from;
+        const card = from && find_card(new URL(from.url).pathname);
+        if (opened === location.pathname) {
+          event.viewTransition.types.add("card-open");
+          name_during(event.viewTransition, document.body);
+        } else if (card) {
+          event.viewTransition.types.add("card-close");
+          name_during(event.viewTransition, card);
+        }
+      });
+    })();
   </script>
   <link rel="icon" href="{{ get_url(path="favicon.ico") | safe }}" sizes="32x32">
   <link rel="icon" type="image/png" href="{{ get_url(path="favicon-32x32.png") | safe }}" sizes="32x32">
@@ -114,8 +160,7 @@
     {%- block page_header %}
     <section>
       {%- if page.title %}
-      {#- The span hugs the text, so the heading's padding stays out of the morph. #}
-      <h2 class="page-title"{% if page.date and page.year < 2015 %} lang="sv"{% endif %}><span class="page-title-text" style="{{ macros::title_transition(page=page) }}">{{ page.title }}</span></h2>
+      <h2 class="page-title"{% if page.date and page.year < 2015 %} lang="sv"{% endif %}>{{ page.title }}</h2>
       {%- elif section.title %}
       <h2 class="page-title">{{ section.title }}</h2>
       {%- endif %}
