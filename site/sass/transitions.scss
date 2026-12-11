@@ -33,3 +33,24 @@
     width: auto;
     height: 100%;
 }
+
+// The theme toggle reveals the new theme in a circle from the switch, see
+// update_theme() in main.js. The page's own colour transitions are held
+// back so the new snapshot already has the final colours, and the titles
+// lose their names so they are revealed with the rest of the page.
+html.theme-switching {
+    &,
+    * {
+        transition: none !important;
+    }
+
+    * {
+        view-transition-name: none !important;
+    }
+
+    &::view-transition-old(root),
+    &::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+}

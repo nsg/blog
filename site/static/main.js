@@ -160,8 +160,31 @@ function get_saved_theme() {
 function update_theme() {
   let toggle = document.getElementById('theme-toggle')
   const theme = toggle.checked ? 'dark' : 'light';
-  set_theme(theme);
   localStorage.setItem("theme", theme);
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!document.startViewTransition || reduce) {
+    set_theme(theme);
+    return;
+  }
+
+  // Reveal the new theme in a circle that grows from the switch until it
+  // covers the far corner of the window.
+  const rect = toggle.closest(".theme-toggle").getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+  const root = document.documentElement;
+  root.classList.add("theme-switching");
+  const transition = document.startViewTransition(() => set_theme(theme));
+  transition.ready.then(() => {
+    root.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 450, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" },
+    );
+  }).catch(() => {});
+  transition.finished.finally(() => root.classList.remove("theme-switching"));
 }
 
 function set_theme(mode) {
