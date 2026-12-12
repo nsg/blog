@@ -63,9 +63,7 @@ nav {
         animation-duration: 0.45s;
         animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
         overflow: clip;
-        border-radius: 0.75rem;
         background-color: var(--bg-color);
-        box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 0.3);
     }
 
     // The side that is going away fades out first, then the other fades in.
