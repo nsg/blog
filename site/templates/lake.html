@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 200" preserveAspectRatio="none">
+<svg class="lake-art" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 200" preserveAspectRatio="none">
   <defs>
-    <linearGradient id="horizon" gradientUnits="userSpaceOnUse" x2="0" y2="200">
+    <linearGradient id="lake-horizon-gradient" gradientUnits="userSpaceOnUse" x2="0" y2="200">
       <stop stop-color="#091f36" />
       <stop offset=".58" stop-color="#24506d" />
       <stop offset=".74" stop-color="#ae835d" />
       <stop offset=".75" stop-color="#214764" />
       <stop offset="1" stop-color="#102c43" />
     </linearGradient>
-    <linearGradient id="soft">
+    <linearGradient id="lake-soft-gradient">
       <stop stop-color="#0a2136" stop-opacity="0" />
       <stop offset=".19" stop-color="#0a2136" stop-opacity=".08" />
       <stop offset=".39" stop-color="#0a2136" />
@@ -15,13 +15,13 @@
       <stop offset=".81" stop-color="#0a2136" stop-opacity=".08" />
       <stop offset="1" stop-color="#0a2136" stop-opacity="0" />
     </linearGradient>
-    <linearGradient id="tail">
+    <linearGradient id="lake-tail-gradient">
       <stop stop-color="#ffeac4" stop-opacity="0" />
       <stop offset="1" stop-color="#fff5da" />
     </linearGradient>
   </defs>
-  <rect id="lake-horizon" y="-22" width="900" height="222" fill="url(#horizon)"/>
-  <g id="lake-stars">
+  <rect class="lake-distant" y="-22" width="900" height="222" fill="url(#lake-horizon-gradient)"/>
+  <g class="lake-stars">
     <circle cx="33" cy="89" r="0.55" fill="#c6e5fa" opacity="0.3" />
     <circle cx="1" cy="76" r="0.55" fill="#c6e5fa" opacity="0.8" />
     <circle cx="599" cy="57" r="1" fill="#c6e5fa" opacity="0.7" />
@@ -63,12 +63,14 @@
     <circle cx="0" cy="44" r="1" fill="#c6e5fa" opacity="0.6" />
     <circle cx="219" cy="20" r="1" fill="#c6e5fa" opacity="0.5" />
     <circle cx="899" cy="20" r="0.55" fill="#c6e5fa" opacity="0.8" />
+    <g class="lake-meteor" opacity="0">
+      <path d="M-45 -.25L0 -1V1L-45 .25Z" fill="url(#lake-tail-gradient)" />
+      <circle r="1.25" fill="#fff6e2" />
+    </g>
   </g>
-  <g id="lake-meteor">
-    <path d="M-45 -.25L0 -1V1L-45 .25Z" fill="url(#tail)" />
-    <circle r="1.25" fill="#fff6e2" />
-  </g>
-  <g id="lake-distant">
+  <g class="lake-sun"><ellipse cx="783" cy="118" rx="18" ry="18" fill="#ffcf85"/></g>
+  <g class="lake-distant lake-water"></g>
+  <g class="lake-distant">
     <g fill="#31556a">
       <path d="M0 150L0 94L3 93L6 93L9 93L12 93L15 93L18 93L21 94L24 94L27 95L30 95L33 96L36 97L39 98L42 98L45 99L48 99L51 99L54 100L57 100L60 100L63 100L66 100L69 100L72 100L75 100L78 101L81 101L84 101L87 102L90 103L93 103L96 104L99 106L102 107L105 108L108 110L111 112L114 113L117 115L120 117L123 119L126 121L129 122L132 124L135 125L138 127L141 128L144 129L147 130L150 130L153 131L156 131L159 131L162 131L165 130L168 130L171 129L174 129L177 128L180 128L183 127L186 126L189 126L192 125L195 125L198 125L201 125L204 124L207 124L210 125L213 125L216 125L219 125L222 126L225 126L228 126L231 127L234 127L237 128L240 128L243 128L246 129L249 129L252 129L255 129L258 130L261 130L264 130L267 130L270 130L273 131L276 131L279 131L282 132L285 132L288 132L291 133L294 133L297 134L300 135L303 135L306 136L309 137L312 138L315 138L318 139L321 140L324 140L327 141L330 142L333 142L336 143L339 143L342 144L345 144L348 144L351 145L354 145L357 145L360 145L363 145L366 146L369 146L370 150Z"/>
       <path d="
@@ -107,7 +109,7 @@
       "/>
     </g>
   </g>
-  <g id="lake-middle">
+  <g class="lake-middle">
     <g fill="#18384f">
       <path d="M0 166L0 103L3 103L6 104L9 104L12 105L15 107L18 108L21 110L24 111L27 113L30 115L33 117L36 119L39 121L42 122L45 124L48 125L51 127L54 128L57 129L60 130L63 130L66 131L69 132L72 132L75 133L78 133L81 134L84 134L87 135L90 136L93 136L96 137L99 138L102 139L105 140L108 141L111 142L114 143L117 144L120 145L123 146L126 147L129 148L132 149L135 149L138 150L141 150L144 151L147 151L150 151L153 151L156 150L159 150L162 150L165 149L168 149L171 148L174 148L177 147L180 147L183 146L186 146L189 146L192 146L195 146L198 146L201 146L204 147L207 147L210 148L213 148L216 149L219 150L222 150L225 151L228 152L231 153L234 153L237 154L240 155L243 155L246 156L249 157L252 157L255 158L258 158L261 159L264 159L267 160L270 160L273 161L276 161L279 162L280 166Z"/>
       <path d="
@@ -141,7 +143,7 @@
       "/>
     </g>
   </g>
-  <g id="lake-near">
+  <g class="lake-near">
     <g fill="#091e32">
       <path d="M0 182L0 123L3 125L6 127L9 129L12 131L15 133L18 136L21 139L24 141L27 144L30 146L33 149L36 151L39 153L42 155L45 157L48 159L51 160L54 161L57 162L60 163L63 163L66 163L69 164L72 164L75 164L78 164L81 164L84 164L87 164L90 164L93 164L96 165L99 165L102 165L105 166L108 166L111 166L114 167L117 167L120 168L123 168L126 169L129 169L132 170L135 170L138 171L141 171L144 171L147 172L150 172L153 172L156 173L159 173L162 173L165 174L168 174L171 175L174 175L177 176L180 177L183 177L185 182Z"/>
       <path d="
@@ -167,5 +169,5 @@
       "/>
     </g>
   </g>
-  <rect id="lake-shade" width="900" height="200" fill="url(#soft)"/>
+  <rect width="900" height="200" fill="url(#lake-soft-gradient)"/>
 </svg>

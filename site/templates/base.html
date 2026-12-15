@@ -4,6 +4,12 @@
 
 <head>
   <meta charset="UTF-8">
+  {# Opt in before the browser checks the incoming document for a transition. #}
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition { navigation: auto; }
+    }
+  </style>
   <script>
     // Set theme immediately to prevent flash of unstyled content
     (function() {
@@ -122,19 +128,8 @@
 
 <body>
   <header class="site-header">
-    <svg class="lake-art" viewBox="0 0 900 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <use class="lake-distant" href="/lake.svg#lake-horizon"/>
-      <g class="lake-stars">
-        <use href="/lake.svg#lake-stars"/>
-        <use class="lake-meteor" href="/lake.svg#lake-meteor" opacity="0"/>
-      </g>
-      <g class="lake-sun"><ellipse cx="783" cy="118" rx="18" ry="18" fill="#ffcf85"/></g>
-      <g class="lake-distant lake-water"></g>
-      <use class="lake-distant" href="/lake.svg#lake-distant"/>
-      <use class="lake-middle" href="/lake.svg#lake-middle"/>
-      <use class="lake-near" href="/lake.svg#lake-near"/>
-      <use href="/lake.svg#lake-shade"/>
-    </svg>
+    {# Keep the landscape in the first paint, before the navigation transition starts. #}
+    {% include "lake.html" %}
     <div class="header-controls">
       <div class="theme-toggle">
         <label class="switch" for="theme-toggle">
