@@ -2,7 +2,8 @@
 {% import "macros.html" as macros %}
 {% block title %}Tag {{ term.name }} | {{ config.title }}{% endblock title %}
 {% block page_header %}
-    <h2>Showing posts tagged with <em>{{ term.name }}</em></h2>
+    <a class="back-to-tags" href="/tags/">← Tags</a>
+    <h2>{{ term.name }} <small>{{ term.pages | length }} post{% if term.pages | length != 1 %}s{% endif %}</small></h2>
     {%- if term.name | lower == "ai-scribed" %}
     <aside class="tag-description" aria-label="About the AI-scribed tag">
         <span class="tag-description-label">

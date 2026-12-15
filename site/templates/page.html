@@ -2,28 +2,23 @@
 {% import "macros.html" as macros %}
 {% block title %} {{ page.title }} | {{ config.title }} {% endblock title %}
 {% block article %}
+    {%- if page.taxonomies.tags %}
     <header class="post-header">
-        {%- if page.date %}
-        <time class="date" datetime="{{ page.date | date(format="%Y-%m-%d") }}">
-            {{ page.date | date(format="%B %d, %Y") }}
-        </time>
-        {%- endif %}
-        {%- if page.taxonomies.tags %}
         <ul class="tags">
             {%- for tag in page.taxonomies.tags %}
             {%- set is_ai_scribed = tag | lower == "ai-scribed" %}
             <li>
                 <a class="tag{% if is_ai_scribed %} tag-ai-scribed{% endif %}"
-                   href="/tags/{{ tag | slugify }}"
+                   href="/tags/{{ tag | slugify }}/"
                    {% if is_ai_scribed %}title="Written with AI as a scribe; critically reviewed and approved by me" aria-label="AI-scribed tag: written with AI as a scribe; critically reviewed and approved by me"{% endif %}>
                     {%- if is_ai_scribed %}{{ macros::ai_scribed_sparkle() }}{% endif -%}
-                    {{ tag }}
+                    {% if not is_ai_scribed %}#{% endif %}{{ tag }}
                 </a>
             </li>
             {%- endfor %}
         </ul>
-        {%- endif %}
     </header>
+    {%- endif %}
     <div class="post-content"{% if page.date and page.year < 2015 %} lang="sv"{% endif %}>
         {#- Here rather than in Markdown, most images are raw HTML in old posts. #}
         {{ page.content | replace(from="<img ", to='<img loading="lazy" decoding="async" ') | safe }}

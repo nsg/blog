@@ -1,0 +1,54 @@
+.lake-art {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+
+    .lake-distant,
+    .lake-middle,
+    .lake-near,
+    .lake-stars,
+    .lake-sun {
+        transform: translateY(calc(var(--lake-scroll, 0px) * var(--lake-depth)));
+    }
+
+    .lake-distant { --lake-depth: 0.105; }
+    .lake-middle { --lake-depth: 0.063; }
+    .lake-near { --lake-depth: 0.012; }
+    .lake-stars { --lake-depth: 0.22; }
+    .lake-sun { --lake-depth: 0.16; }
+}
+
+@media (max-width: 540px) {
+    .lake-art {
+        width: 118%;
+        left: -9%;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .lake-art .lake-wave {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: lake-ripple var(--lake-period) ease-in-out var(--lake-delay) infinite alternate paused;
+    }
+
+    .lake-art.lake-moving .lake-wave {
+        animation-play-state: running;
+    }
+}
+
+@keyframes lake-ripple {
+    from {
+        transform: scaleX(0.7);
+        opacity: 0.48;
+    }
+
+    to {
+        transform: translateX(var(--lake-drift)) scaleX(1.1);
+        opacity: 1;
+    }
+}

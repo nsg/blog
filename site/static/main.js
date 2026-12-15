@@ -4,6 +4,7 @@ function toggle_search(target) {
   let search_loading = document.querySelector("#search .loading");
   let result_div = document.querySelector("#search .results");
 
+  target.setAttribute("aria-expanded", !target.classList.contains("search-open"));
   if (target.classList.contains("search-open")) {
     search_div.style.display = "none";
     target.classList.remove("search-open");
@@ -86,7 +87,7 @@ function init_search() {
       }
     });
 
-    form.addEventListener("keyup", (event) => {
+    form.addEventListener("input", (event) => {
       do_search(event.target.value);
     });
 }

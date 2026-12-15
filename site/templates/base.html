@@ -122,6 +122,19 @@
 
 <body>
   <header class="site-header">
+    <svg class="lake-art" viewBox="0 0 900 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <use class="lake-distant" href="/lake.svg#lake-horizon"/>
+      <g class="lake-stars">
+        <use href="/lake.svg#lake-stars"/>
+        <use class="lake-meteor" href="/lake.svg#lake-meteor" opacity="0"/>
+      </g>
+      <g class="lake-sun"><ellipse cx="783" cy="118" rx="18" ry="18" fill="#ffcf85"/></g>
+      <g class="lake-distant lake-water"></g>
+      <use class="lake-distant" href="/lake.svg#lake-distant"/>
+      <use class="lake-middle" href="/lake.svg#lake-middle"/>
+      <use class="lake-near" href="/lake.svg#lake-near"/>
+      <use href="/lake.svg#lake-shade"/>
+    </svg>
     <div class="header-controls">
       <div class="theme-toggle">
         <label class="switch" for="theme-toggle">
@@ -133,8 +146,8 @@
 
     <div class="site-header-inner">
       <img src="{{ get_url(path="images/nsg.jpg") | safe }}" alt="Profile" class="profile-image">
-      <h1><a href="/">{{ config.title }}</a></h1>
-      <p class="tagline">My thoughts since '05</p>
+      <h1><a href="/">{{ config.title | escape | replace(from="&#x27;", to="<span>’</span>") | safe }}</a></h1>
+      <p class="tagline">My thoughts since ’05</p>
     </div>
   </header>
   <nav>
@@ -142,17 +155,17 @@
       <ul>
         {%- set here = current_path | default(value="") %}
         <li><a href="/"{% if here == "/" %} aria-current="page"{% endif %}>Latest</a></li>
-        <li><a href="/post"{% if here == "/post/" %} aria-current="page"{% elif section.title and here is starting_with("/post/") %} aria-current="true"{% endif %}>Archive</a></li>
-        <li><a href="/tags"{% if here == "/tags/" %} aria-current="page"{% elif here is starting_with("/tags/") %} aria-current="true"{% endif %}>Tags</a></li>
-        <li><a href="/about"{% if here == "/about/" %} aria-current="page"{% endif %}>About</a></li>
-        <li class="search"><button id="search-button">Search</button></li>
+        <li><a href="/post/"{% if here == "/post/" %} aria-current="page"{% elif section.title and here is starting_with("/post/") %} aria-current="true"{% endif %}>Archive</a></li>
+        <li><a href="/tags/"{% if here == "/tags/" %} aria-current="page"{% elif here is starting_with("/tags/") %} aria-current="true"{% endif %}>Tags</a></li>
+        <li><a href="/about/"{% if here == "/about/" %} aria-current="page"{% endif %}>About</a></li>
+        <li class="search"><button id="search-button" aria-expanded="false" aria-controls="search">Search</button></li>
       </ul>
     </div>
   </nav>
   <div id="search">
     <div class="loading">Loading Search ...</div>
     <form>
-      <input name="search" aria-label="Search posts" placeholder="Enter search query">
+      <input type="search" name="search" aria-label="Search posts" placeholder="Search posts">
     </form>
     <div class="results"></div>
   </div>
@@ -160,6 +173,9 @@
     {%- block page_header %}
     <section>
       {%- if page.title %}
+      {%- if page.date %}
+      <time class="post-date" datetime="{{ page.date | date(format="%Y-%m-%d") }}">{{ page.date | date(format="%B %d, %Y") }}</time>
+      {%- endif %}
       <h2 class="page-title"{% if page.date and page.year < 2015 %} lang="sv"{% endif %}>{{ page.title }}</h2>
       {%- elif section.title %}
       <h2 class="page-title">{{ section.title }}</h2>
@@ -196,14 +212,14 @@
       <strong>Please note</strong> that this is an old post from the year <strong>{{ page.year }}</strong>
       and the information may be outdated.
       {%- endif %}
-      All these {{ page.word_count }} words are written by <a href="/about">Stefan Berggren</a>, feel free and contact
+      All these {{ page.word_count }} words are written by <a href="/about/">Stefan Berggren</a>, feel free and contact
       me if you like.
     </section>
     {%- endif %}
   </main>
 
   <footer>
-    For more information about this blog, see <a href="/about">about</a>.
+    For more information about this blog, see <a href="/about/">about</a>.
   </footer>
 
   <script>
@@ -213,6 +229,7 @@
     const search_index_path = "{{ get_url(path="search_index.en.js") | safe }}";
   </script>
 
+  <script defer src="{{ get_url(path="lake.js") | safe }}"></script>
   <script type="text/javascript" src="{{ get_url(path="main.js") | safe }}"></script>
 </body>
 
