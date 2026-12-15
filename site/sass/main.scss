@@ -599,110 +599,6 @@ main {
         }
     }
 
-    .year-index {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        margin: 0 1rem 1.5rem;
-
-        a {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 3.5rem;
-            min-height: 2.75rem;
-            color: var(--text-color);
-            font-size: 0.95rem;
-            font-variant-numeric: tabular-nums;
-            text-decoration: none;
-
-            &:hover {
-                color: var(--link-hover);
-            }
-        }
-    }
-
-    .archive {
-        margin: 1rem;
-
-        .archive-year {
-            margin-bottom: 1.5rem;
-
-            .year-heading {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin: 0 0 0.75rem 0;
-                padding-bottom: 0.5rem;
-                border-bottom: 1px solid rgba(153, 153, 153, 0.3);
-                font-size: 1.6rem;
-
-                a {
-                    color: var(--text-color);
-                    text-decoration: none;
-                    font-weight: 700;
-
-                    &:hover {
-                        color: var(--link-hover);
-                    }
-                }
-
-                .post-count {
-                    font-size: 0.9rem;
-                    font-weight: normal;
-                    color: var(--middle-gray);
-                }
-            }
-
-            ul {
-                margin: 0;
-                padding: 0;
-
-                li {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    padding: 0.4rem 0;
-                    list-style: none;
-
-                    a {
-                        min-width: 0;
-                        overflow-wrap: anywhere;
-                        color: var(--text-color);
-                        text-decoration: none;
-
-                        &:hover {
-                            color: var(--link-hover);
-                        }
-                    }
-
-                    .date {
-                        font-size: 0.85rem;
-                        color: var(--middle-gray);
-                        white-space: nowrap;
-                        margin-left: 1rem;
-                    }
-                }
-            }
-        }
-
-        .language-notice {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.75rem;
-            padding: 0.75rem 0;
-            margin: 1.5rem 0;
-            font-size: 0.9rem;
-            color: var(--middle-gray);
-
-            .flag {
-                flex-shrink: 0;
-                margin: 0;
-            }
-        }
-    }
-
     .postend {
         margin: 4rem 0 0;
         padding: 2rem;
@@ -1095,3 +991,4 @@ article.tags > ul {
 }
 
 @import "lake";
+@import "archive";

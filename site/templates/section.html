@@ -1,47 +1,104 @@
 {% extends "base.html" %}
 {% import "macros.html" as macros %}
 {% block title %}{% if section.title == "all" %}Archive{% else %}Year {{ section.title }}{% endif %} | {{ config.title }}{% endblock title %}
+
 {% block page_header %}
-  {%- if section.title == "all" %}
-  <h2 class="no-border">Showing all posts from the entire archive</h2>
-  {#- Not a <nav>, that element is styled as the masthead menu. #}
-  <div class="year-index" role="navigation" aria-label="Years">
-    {%- for year in section.subsections | sort | reverse %}
-    {%- set year_info = get_section(path=year, metadata_only=true) %}
-    <a href="#year-{{ year_info.title }}">{{ year_info.title }}</a>
-    {%- endfor %}
+  {%- if section.title != "all" %}
+  <a class="archive-back" href="{{ get_url(path="@/post/_index.md") }}">← Archive</a>
+  <div class="archive-heading">
+    <h2>{{ section.title }}</h2>
+    {%- set post_count = section.pages | length %}
+    <p>{{ post_count }} post{% if post_count != 1 %}s{% endif %}</p>
   </div>
-  {%- else %}
-  <h2 class="no-border">Showing posts from year <em>{{ section.title }}</em></h2>
   {%- endif %}
 {% endblock page_header %}
+
 {% block section %}
+  {%- if section.title == "all" %}
+    {%- set_global archive_years = [] %}
+    {%- set_global total_posts = section.pages | length %}
+    {%- for path in section.subsections | sort %}
+      {%- set year_section = get_section(path=path) %}
+      {%- set post_count = year_section.pages | length %}
+      {%- set_global total_posts = total_posts + post_count %}
+      {%- set_global archive_years = archive_years | concat(with=year_section) %}
+    {%- endfor %}
+    {%- set year_count = archive_years | length %}
+    <div class="archive-heading">
+      <h2>Archive</h2>
+      <p>
+        {{ total_posts }} post{% if total_posts != 1 %}s{% endif %}
+        {%- if archive_years %}
+          {%- set first_year = archive_years | first %}
+          {%- set last_year = archive_years | last %}
+          {{- " · " }}{{ first_year.title }}{% if year_count > 1 %}–{{ last_year.title }}{% endif %}
+        {%- endif %}
+      </p>
+    </div>
+    {%- if archive_years %}
+    <div class="archive-months" role="navigation" aria-label="Jump to a year" aria-describedby="archive-months-caption">
+      <p id="archive-months-caption">Months with posts · Jan to Dec, top to bottom</p>
+      {%- set compact_columns = range(end=year_count, step_by=2) | length %}
+      <ol class="archive-months-grid" role="list" style="--archive-columns: {{ year_count }}; --archive-compact-columns: {{ compact_columns }}">
+        {%- for year_section in archive_years %}
+          {%- set post_count = year_section.pages | length %}
+          {%- set active_months = year_section.pages | map(attribute="month") | unique %}
+          {%- set active_count = active_months | length %}
+          {%- set year_start = year_section.title ~ "-01-01" %}
+          {%- set description = year_section.title ~ ", " ~ post_count ~ " post" %}
+          {%- if post_count != 1 %}{%- set description = description ~ "s" %}{%- endif %}
+          {%- set description = description ~ ", " ~ active_count ~ " active month" %}
+          {%- if active_count != 1 %}{%- set description = description ~ "s" %}{%- endif %}
+        <li>
+          <a href="#year-{{ year_section.title }}" aria-label="{{ description }}" title="{{ description }}">
+            <span class="archive-months-dots" aria-hidden="true">
+              {%- for month in range(start=1, end=13) %}
+              <span{% if active_months is containing(month) %} class="archive-month-active"{% endif %}></span>
+              {%- endfor %}
+            </span>
+            <span aria-hidden="true">’{{ year_start | date(format="%y") }}</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ol>
+    </div>
+    {%- endif %}
+  {%- endif %}
+
   {%- for page in section.pages %}
 {{ macros::post_preview(page=page) }}
   {%- endfor %}
-  <article class="archive">
-    {%- for year in section.subsections | sort | reverse %}
-    {%- set year_section = get_section(path=year) %}
-    {%- if year_section.title == "2015" %}
-    <div class="language-notice">
-      <div class="flag"></div>
-      <span>Posts before 2015 are written in Swedish</span>
-    </div>
-    {%- endif %}
-    <section class="archive-year" id="year-{{ year_section.title }}">
-      <h3 class="year-heading">
+
+  {%- if section.title == "all" %}
+  <div class="archive">
+    {%- set_global swedish_marker_shown = false %}
+    {%- for year_section in archive_years | reverse %}
+      {%- set swedish = year_section.title | int < 2015 %}
+      {%- if swedish and not swedish_marker_shown %}
+        {%- set_global swedish_marker_shown = true %}
+    <p class="archive-language" lang="sv">
+      <span class="flag" aria-hidden="true"></span>
+      Svenska inlägg · 2005–2014
+    </p>
+      {%- endif %}
+    <section class="archive-year">
+      <h3 class="archive-year-heading" id="year-{{ year_section.title }}" tabindex="-1">
         <a href="{{ year_section.permalink }}">{{ year_section.title }}</a>
-        <span class="post-count">{{ year_section.pages | length }} posts</span>
+        {%- set post_count = year_section.pages | length %}
+        <span>{{ post_count }} post{% if post_count != 1 %}s{% endif %}</span>
       </h3>
-      <ul{% if year_section.title | int < 2015 %} lang="sv"{% endif %}>
+      <ul class="archive-posts" role="list">
         {%- for page in year_section.pages %}
         <li>
-          <a href="{{ page.permalink }}">{{ page.title }}</a>
-          <span class="date">{{ page.date | date(format="%Y-%m-%d") }}</span>
+          <a href="{{ page.permalink }}">
+            <time datetime="{{ page.date | date(format="%Y-%m-%d") }}">{{ page.date | date(format="%-d %b") }}</time>
+            <span{% if swedish %} lang="sv"{% endif %}>{{ page.title }}</span>
+          </a>
         </li>
         {%- endfor %}
       </ul>
     </section>
     {%- endfor %}
-  </article>
+  </div>
+  {%- endif %}
 {% endblock section %}
