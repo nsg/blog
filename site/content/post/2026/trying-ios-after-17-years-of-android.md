@@ -2,6 +2,9 @@
 date = 2026-09-24
 title = "Trying iOS after 17 years of Android"
 
+[extra]
+preview_image = "images/phones.svg"
+
 [taxonomies]
 tags = ["Android", "iphone", "reflections", "ai-scribed"]
 +++

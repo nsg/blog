@@ -60,7 +60,9 @@
               {%- break %}
             {%- endif %}
           {%- endfor %}
-          {%- if image_url %}
+          {%- if page.extra.preview_image %}
+          <img src="{{ get_url(path=page.extra.preview_image) | safe }}" alt="" width="140" height="140" loading="lazy">
+          {%- elif image_url %}
           {%- set resized_image_info = resize_image(path=image_url, width=140, height=140, op="fill", format="webp", quality=80) %}
           <img src="{{ resized_image_info.url }}" alt="" width="140" height="140" loading="lazy" decoding="async">
           {%- else %}
