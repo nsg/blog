@@ -1,45 +1,64 @@
 {% extends "base.html" %}
-{% block title %}All Tags | {{ config.title }}{% endblock title %}
-{% block page_header %}
-    <h2>Tag clouds</h2>
-{% endblock page_header %}
+{% block title %}Tags | {{ config.title }}{% endblock title %}
+{% block page_header %}{% endblock page_header %}
 {% block section %}
-    <article class="tags">
-        <ul>
-            {%- for term in terms %}
-              {%- set_global is_english = false %}
-              {%- for page in term.pages %}
-                {%- if page.date and page.date | date(format="%Y") | int > 2014 %}
-                  {%- set_global is_english = true %}
-                {%- endif %}
-              {%- endfor %}
-              {%- if is_english %}
-            <li><a href="{{ term.permalink }}" data-weight="{{ term.pages | length }}">{{ term.name | lower }}</a></li>
-              {%- endif %}
-            {%- endfor %}
-        </ul>
-    </article>
+<div class="tag-directory">
+    <header class="tag-directory-heading">
+        <h2 class="page-title">Tags</h2>
+        <span class="tag-directory-total" aria-live="polite">{{ terms | length }} tag{% if terms | length != 1 %}s{% endif %}</span>
+    </header>
 
-    <div class="language-divider">
-        <span class="divider-line"></span>
-        <div class="flag"></div>
-        <span class="divider-text">Svenska inlägg</span>
-        <span class="divider-line"></span>
+    <div class="tag-directory-controls" hidden>
+        <input type="search" class="tag-directory-search" aria-label="Filter tags" placeholder="Filter tags">
+        <div class="tag-directory-filters">
+            <div class="tag-directory-languages" role="group" aria-label="Post language">
+                <button type="button" value="all" aria-pressed="true">All</button>
+                <button type="button" value="en" aria-pressed="false">English</button>
+                <button type="button" value="sv" aria-pressed="false" lang="sv">Svenska</button>
+            </div>
+            <select class="tag-directory-sort" aria-label="Sort tags">
+                <option value="popular">Popular</option>
+                <option value="alphabetical">A–Z</option>
+            </select>
+        </div>
     </div>
 
-    <article class="tags">
-        <ul>
-            {%- for term in terms %}
-              {%- set_global is_swedish = false %}
-              {%- for page in term.pages %}
-                {%- if not page.date or page.date | date(format="%Y") | int <= 2014 %}
-                  {%- set_global is_swedish = true %}
+    <div class="tag-directory-highlights" role="group" aria-label="Tag highlights" hidden></div>
+
+    <h3 class="tag-directory-subheading">All tags</h3>
+    <ul class="tag-directory-list" role="list">
+        {%- for term in terms %}
+        {%- set_global english_count = 0 %}
+        {%- set_global swedish_count = 0 %}
+        {%- set_global english_latest = 0 %}
+        {%- set_global swedish_latest = 0 %}
+        {#- The blog switched from Swedish to English in 2015. #}
+        {%- for post in term.pages %}
+            {%- set post_date = 0 %}
+            {%- if post.date %}
+                {%- set post_date = post.date | date(format="%Y%m%d") | int %}
+            {%- endif %}
+            {%- if post_date >= 20150101 %}
+                {%- set_global english_count = english_count + 1 %}
+                {%- if post_date > english_latest %}
+                    {%- set_global english_latest = post_date %}
                 {%- endif %}
-              {%- endfor %}
-              {%- if is_swedish %}
-            <li><a href="{{ term.permalink }}" data-weight="{{ term.pages | length }}">{{ term.name | lower }}</a></li>
-              {%- endif %}
-            {%- endfor %}
-        </ul>
-    </article>
+            {%- else %}
+                {%- set_global swedish_count = swedish_count + 1 %}
+                {%- if post_date > swedish_latest %}
+                    {%- set_global swedish_latest = post_date %}
+                {%- endif %}
+            {%- endif %}
+        {%- endfor %}
+        <li data-en-count="{{ english_count }}" data-sv-count="{{ swedish_count }}"
+            data-en-latest="{{ english_latest }}" data-sv-latest="{{ swedish_latest }}">
+            <a href="{{ term.permalink }}">
+                <span class="tag-directory-name">{{ term.name | lower }}</span>
+                <small class="tag-directory-count">{{ term.pages | length }}<span class="tag-directory-count-unit"> post{% if term.pages | length != 1 %}s{% endif %}</span></small>
+            </a>
+        </li>
+        {%- endfor %}
+    </ul>
+    <p class="tag-directory-empty"{% if terms | length > 0 %} hidden{% endif %}>No matching tags.</p>
+</div>
 {% endblock section %}

@@ -213,9 +213,8 @@ function init_theme() {
 }
 
 // --- Packed tag cloud -------------------------------------------------
-// Replaces the flat tag list on the tags page with a wordle-style packed
-// cloud: biggest tags are placed first along a spiral, smaller tags fill
-// the holes. The original <ul> is kept (hidden) as a no-JS fallback.
+// The biggest highlights are placed first along a spiral, and smaller
+// tags fill the holes.
 
 function tag_cloud_hash(str) {
   let h = 2166136261;
@@ -237,20 +236,11 @@ function tag_cloud_rng(seed) {
   };
 }
 
-function build_tag_cloud(ul) {
-  const links = Array.from(ul.querySelectorAll("a"));
-  if (links.length === 0) return;
-
-  const rng = tag_cloud_rng(tag_cloud_hash(links.map(a => a.textContent).join(",")));
-
-  const items = links.map(a => ({
-    name: a.textContent.trim(),
-    href: a.getAttribute("href"),
-    weight: parseInt(a.dataset.weight || "1", 10),
-  }));
-
+function build_tag_cloud(entries, width, family) {
+  const rng = tag_cloud_rng(tag_cloud_hash(entries.map(entry => entry.name).join(",")));
+  const items = entries.map(({ name, href, weight }) => ({ name, href, weight }));
   const max_weight = Math.max.apply(null, items.map(i => i.weight));
-  const min_size = 12, max_size = 92;
+  const min_size = 13, max_size = Math.max(min_size, Math.min(76, width * 0.123));
   items.forEach(i => {
     const t = (i.weight - 1) / Math.max(max_weight - 1, 1);
     i.size = min_size + (max_size - min_size) * Math.pow(t, 0.5);
@@ -258,8 +248,6 @@ function build_tag_cloud(ul) {
   // Big words first: they claim space, the small ones backfill the holes.
   items.sort((a, b) => b.size - a.size || a.name.localeCompare(b.name));
 
-  const width = ul.parentElement.clientWidth || 800;
-  const family = getComputedStyle(document.body).fontFamily;
   const font_weight = "700";
   const cell = 4;
 
@@ -268,6 +256,7 @@ function build_tag_cloud(ul) {
   // into the gaps of big ones, which is what makes a cloud look packed.
   const scratch = document.createElement("canvas");
   const sctx = scratch.getContext("2d", { willReadFrequently: true });
+  if (!sctx) return null;
 
   items.forEach(it => {
     // A word wider than the cloud would never find a place in it.
@@ -288,10 +277,6 @@ function build_tag_cloud(ul) {
     const fdesc = m.fontBoundingBoxDescent || it.size * 0.2;
     const baseline = (it.size - (fasc + fdesc)) / 2 + fasc;
     it.dy = baseline + (desc - asc) / 2 - it.size / 2;
-
-    it.cnt_size = it.size * 0.55;
-    sctx.font = it.cnt_size + "px " + family;
-    it.cnt_w = sctx.measureText("(" + it.weight + ")").width + it.cnt_size * 0.25;
 
     scratch.width = tw;
     scratch.height = th;
@@ -417,6 +402,7 @@ function build_tag_cloud(ul) {
   // Trim empty space above the cloud.
   let min_y = Infinity;
   items.forEach(it => { if (it.x !== undefined) min_y = Math.min(min_y, it.y); });
+  if (!Number.isFinite(min_y)) return null;
   items.forEach(it => { it.y -= min_y; });
   max_y -= min_y;
 
@@ -429,65 +415,145 @@ function build_tag_cloud(ul) {
     const a = document.createElement("a");
     a.href = it.href;
     a.textContent = it.name;
-    a.dataset.weight = it.weight;
+    a.title = it.name + " · " + it.weight + (it.weight === 1 ? " post" : " posts");
+    a.setAttribute("aria-label", a.title);
     a.className = "c" + it.color;
     a.style.fontSize = it.size + "px";
     a.style.left = (it.x + it.bw / 2) + "px";
     a.style.top = (it.y + it.bh / 2) + "px";
-    // Base values mirror the CSS shorthand; dy pads the box onto the glyphs.
-    const base_v = it.size * 0.12, base_h = it.size * 0.3;
-    const pad_t = Math.max(base_v - it.dy, 0), pad_b = Math.max(base_v + it.dy, 0);
-    const pad_l = base_h, pad_r = base_h + it.cnt_w;
-    a.style.padding = pad_t + "px " + pad_r + "px " + pad_b + "px " + pad_l + "px";
-    a.style.setProperty("--cnt-size", it.cnt_size + "px");
-    a.style.setProperty("--cnt-right", base_h + "px");
-
-    // Undo the box shift from the asymmetric padding, in the glyphs' frame.
-    const ox = (pad_l - pad_r) / 2;
-    const oy = it.dy + (pad_t - pad_b) / 2;
+    // Center the glyphs on the packed slot in the rotated line box.
     a.style.setProperty(
       "--tr",
-      "translate(-50%, -50%) rotate(" + it.deg + "deg) translate(" +
-        (-ox).toFixed(2) + "px, " + (-oy).toFixed(2) + "px)"
+      `translate(-50%, -50%) rotate(${it.deg}deg) translateY(${-it.dy}px)`
     );
     cloud.appendChild(a);
   });
 
-  ul.style.display = "none";
-  ul.parentElement.appendChild(cloud);
+  return cloud;
 }
 
-function init_tag_clouds() {
-  const lists = document.querySelectorAll("article.tags > ul");
-  if (lists.length === 0) return;
+function init_tag_directory() {
+  const directory = document.querySelector(".tag-directory");
+  if (!directory) return;
 
-  let rendered_width = null;
+  const controls = directory.querySelector(".tag-directory-controls");
+  const input = directory.querySelector(".tag-directory-search");
+  const sort = directory.querySelector(".tag-directory-sort");
+  const language_buttons = directory.querySelectorAll(".tag-directory-languages button");
+  const highlights = directory.querySelector(".tag-directory-highlights");
+  const subheading = directory.querySelector(".tag-directory-subheading");
+  const list = directory.querySelector(".tag-directory-list");
+  const total = directory.querySelector(".tag-directory-total");
+  const empty = directory.querySelector(".tag-directory-empty");
+  const alphabet = new Intl.Collator("sv");
+  const alphabetical = (a, b) => alphabet.compare(a.name, b.name);
+  const popular = (a, b) => b.weight - a.weight || alphabetical(a, b);
+  const entries = Array.from(list.children, row => ({
+    row,
+    name: row.querySelector(".tag-directory-name").textContent,
+    href: row.querySelector("a").getAttribute("href"),
+    count_text: row.querySelector(".tag-directory-count").firstChild,
+    count_unit: row.querySelector(".tag-directory-count-unit"),
+    en_count: Number(row.dataset.enCount),
+    sv_count: Number(row.dataset.svCount),
+    en_latest: Number(row.dataset.enLatest),
+    sv_latest: Number(row.dataset.svLatest),
+  }));
 
-  // Wait for the web font: text must be measured with the real face.
-  document.fonts.ready.then(() => {
-    lists.forEach(build_tag_cloud);
-    rendered_width = lists[0].parentElement.clientWidth;
-  });
+  let language = "all";
+  let matches = [];
+  let query = "";
+  let rendered_width = 0;
+  let rendered_language;
+  let font_ready = false;
+  const family = getComputedStyle(highlights).fontFamily;
 
-  let resize_timer = null;
-  window.addEventListener("resize", () => {
-    clearTimeout(resize_timer);
-    resize_timer = setTimeout(() => {
-      const width = lists[0].parentElement.clientWidth;
-      if (rendered_width === null || width === rendered_width) return;
+  function arrange_highlights() {
+    const width = directory.clientWidth;
+    if (!font_ready || query || !width || matches.length === 0) {
+      highlights.hidden = true;
+      return;
+    }
 
-      const old_clouds = document.querySelectorAll(".tag-cloud");
-      lists.forEach(build_tag_cloud);
-      old_clouds.forEach(c => c.remove());
+    if (rendered_width !== width || rendered_language !== language) {
+      const top = [...matches].sort(popular).slice(0, 26);
+      const recent = [...matches].sort((a, b) => b.latest - a.latest || alphabetical(a, b));
+      const selected = [...new Set([...top, ...recent])].slice(0, 62);
+      const focused_href = highlights.contains(document.activeElement) && document.activeElement.href;
+      const cloud = build_tag_cloud(selected, width, family);
+      highlights.replaceChildren(...(cloud ? [cloud] : []));
+      highlights.hidden = !cloud;
+      if (focused_href && cloud) {
+        Array.from(cloud.children).find(link => link.href === focused_href)?.focus({ preventScroll: true });
+      }
       rendered_width = width;
-    }, 200);
-  });
+      rendered_language = language;
+    }
+
+    highlights.hidden = !highlights.firstChild;
+  }
+
+  function update_directory() {
+    query = input.value.trim().normalize().toLowerCase();
+    matches = [];
+    for (const entry of entries) {
+      if (!entry.name.normalize().includes(query)) continue;
+      const english = language === "en";
+      const swedish = language === "sv";
+      entry.weight = (swedish ? 0 : entry.en_count) + (english ? 0 : entry.sv_count);
+      if (entry.weight === 0) continue;
+      entry.latest = Math.max(swedish ? 0 : entry.en_latest, english ? 0 : entry.sv_latest);
+      entry.count_text.data = entry.weight;
+      entry.count_unit.textContent = entry.weight === 1 ? " post" : " posts";
+      matches.push(entry);
+    }
+
+    matches.sort(sort.value === "alphabetical" ? alphabetical : popular);
+    list.replaceChildren(...matches.map(entry => entry.row));
+    total.textContent = matches.length + (matches.length === 1 ? " tag" : " tags");
+    subheading.textContent = query ? "Matching tags" : "All tags";
+    empty.hidden = matches.length !== 0;
+    arrange_highlights();
+  }
+
+  input.addEventListener("input", update_directory);
+  sort.addEventListener("change", update_directory);
+  for (const button of language_buttons) {
+    button.addEventListener("click", () => {
+      if (language === button.value) return;
+      language = button.value;
+      for (const option of language_buttons) {
+        option.setAttribute("aria-pressed", option === button);
+      }
+      update_directory();
+    });
+  }
+
+  controls.hidden = false;
+  update_directory();
+
+  // Measure glyphs after the same font used by the cloud has loaded.
+  function start_highlights() {
+    font_ready = true;
+    arrange_highlights();
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(arrange_highlights).observe(directory);
+    } else {
+      window.addEventListener("resize", arrange_highlights);
+    }
+  }
+
+  if (document.fonts) {
+    document.fonts.load(`700 36px ${family}`).then(start_highlights, start_highlights);
+  } else {
+    start_highlights();
+  }
 }
 
 function content_loaded() {
   init_search();
   init_theme();
-  init_tag_clouds();
+  init_tag_directory();
 }
 
 document.addEventListener("DOMContentLoaded", content_loaded());
