@@ -11,16 +11,32 @@
     }
   </style>
   <script>
+    // Paint the same point in the sunset before the first navigation frame.
+    // The animation continues from this clock in lake.js.
+    const lakeClock = {
+      night: false,
+      until: 0,
+      get duration() { return this.night ? 5200 : 3200; },
+      progress() {
+        const left = Math.max(0, Math.min(1, (this.until - Date.now()) / this.duration));
+        return this.night ? 1 - left : left;
+      },
+      restore() {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem("lake-sunset"));
+          this.night = saved === 1 || saved?.night === true;
+          this.until = Number.isFinite(saved?.until) ? saved.until : 0;
+        } catch {
+          // Keep the current sky if storage is unavailable.
+        }
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) this.until = 0;
+      },
+    };
+    lakeClock.restore();
+    document.documentElement.style.setProperty("--lake-progress", lakeClock.progress());
+
     // Set theme immediately to prevent flash of unstyled content
     (function() {
-      // Restore the sky before the browser captures the incoming header.
-      try {
-        if (sessionStorage.getItem("lake-sunset") === "1") {
-          document.documentElement.classList.add("lake-sunset");
-        }
-      } catch {
-        // The sky can still change on this page when storage is disabled.
-      }
       const savedTheme = localStorage.getItem("theme");
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       const theme = savedTheme || (prefersDark ? 'dark' : 'light');

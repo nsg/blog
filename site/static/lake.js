@@ -118,32 +118,46 @@
         }
     }
 
-    function setSunset(night) {
-        document.documentElement.classList.toggle("lake-sunset", night);
-        toggle.setAttribute("aria-label", night ? "Bring back the sun" : "Set the sun");
+    // Use elapsed time rather than a CSS transition. Theme switches suppress
+    // transitions and a new document needs to resume at the same point.
+    let skyFrame;
+    function paintSky() {
+        const progress = lakeClock.progress();
+        header.style.setProperty("--lake-progress", progress);
+        if (progress !== Number(lakeClock.night)) {
+            skyFrame = requestAnimationFrame(paintSky);
+        }
     }
 
-    setSunset(document.documentElement.classList.contains("lake-sunset"));
-    toggle.addEventListener("click", () => {
-        const night = !document.documentElement.classList.contains("lake-sunset");
-        header.classList.add("lake-interactive");
-        setSunset(night);
+    function syncSky() {
+        cancelAnimationFrame(skyFrame);
+        toggle.setAttribute("aria-label", lakeClock.night ? "Bring back the sun" : "Set the sun");
+        paintSky();
+    }
+
+    function changeSky(night) {
+        const position = lakeClock.progress();
+        lakeClock.night = night;
+        const remaining = night ? 1 - position : position;
+        lakeClock.until = motion.matches ? 0 : Date.now() + remaining * lakeClock.duration;
+        syncSky();
         try {
-            sessionStorage.setItem("lake-sunset", night ? "1" : "0");
+            sessionStorage.setItem("lake-sunset", JSON.stringify({ night, until: lakeClock.until }));
         } catch {
             // Storage may be disabled or full.
         }
+    }
+
+    toggle.addEventListener("click", () => changeSky(!lakeClock.night));
+    motion.addEventListener("change", () => {
+        if (motion.matches) changeSky(lakeClock.night);
     });
     window.addEventListener("pageshow", event => {
         if (!event.persisted) return;
-        // A page restored from the back/forward cache may have an older sky.
-        header.classList.remove("lake-interactive");
-        try {
-            setSunset(sessionStorage.getItem("lake-sunset") === "1");
-        } catch {
-            // Keep the restored scene.
-        }
+        lakeClock.restore();
+        syncSky();
     });
+    syncSky();
     toggle.hidden = false;
     new ResizeObserver(fitSun).observe(scene);
     new IntersectionObserver(([entry]) => {
