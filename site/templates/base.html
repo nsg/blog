@@ -13,6 +13,14 @@
   <script>
     // Set theme immediately to prevent flash of unstyled content
     (function() {
+      // Restore the sky before the browser captures the incoming header.
+      try {
+        if (sessionStorage.getItem("lake-sunset") === "1") {
+          document.documentElement.classList.add("lake-sunset");
+        }
+      } catch {
+        // The sky can still change on this page when storage is disabled.
+      }
       const savedTheme = localStorage.getItem("theme");
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       const theme = savedTheme || (prefersDark ? 'dark' : 'light');
@@ -130,6 +138,7 @@
   <header class="site-header">
     {# Keep the landscape in the first paint, before the navigation transition starts. #}
     {% include "lake.html" %}
+    <button class="lake-toggle" type="button" aria-label="Set the sun" hidden></button>
     <div class="header-controls">
       <div class="theme-toggle">
         <label class="switch" for="theme-toggle">

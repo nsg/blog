@@ -52,3 +52,84 @@
         opacity: 1;
     }
 }
+
+// One reversible timeline for the sunset. Browsers without registered
+// properties switch scenes immediately, as does reduced-motion mode.
+@property --lake-time {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
+.site-header {
+    --lake-time: 0;
+    --lake-glow: clamp(0, calc(var(--lake-time) / 0.39), 1);
+    --lake-set: clamp(0, calc((var(--lake-time) - 0.18) / 0.62), 1);
+    --lake-dusk: clamp(0, calc((var(--lake-time) - 0.52) / 0.48), 1);
+    --lake-rise: clamp(0, calc((var(--lake-time) - 0.58) / 0.42), 1);
+    --lake-tint: calc(var(--lake-glow) * 100%);
+}
+
+.lake-sunset .site-header {
+    --lake-time: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .site-header.lake-interactive {
+        transition: --lake-time 3.2s ease-in-out;
+    }
+
+    .lake-sunset .site-header.lake-interactive {
+        transition-duration: 5.2s;
+    }
+}
+
+.lake-evening {
+    opacity: calc(var(--lake-glow) - 0.35 * var(--lake-dusk));
+}
+
+.lake-night-stars { opacity: var(--lake-dusk); }
+
+.lake-sun ellipse {
+    transform: translateY(calc(54px * var(--lake-set)));
+    fill: color-mix(in srgb, #ffeb94 var(--lake-tint), #ffcf85);
+}
+
+.lake-moon {
+    opacity: var(--lake-rise);
+    transform: translate(783px, calc(145px - 53px * var(--lake-rise))) scaleX(var(--lake-aspect, 1));
+}
+
+.lake-far-trees { fill: color-mix(in srgb, #77394f var(--lake-tint), #31556a); }
+.lake-mid-trees { fill: color-mix(in srgb, #392743 var(--lake-tint), #18384f); }
+.lake-near-trees { fill: color-mix(in srgb, #171834 var(--lake-tint), #091e32); }
+
+.lake-water > g:first-child {
+    stroke: color-mix(in srgb, #ffdf96 var(--lake-tint), #e7ad66);
+    opacity: calc(0.55 + 0.38 * var(--lake-glow) - 0.45 * var(--lake-dusk));
+}
+
+.lake-toggle {
+    position: absolute;
+    z-index: 1;
+    left: var(--lake-x);
+    top: calc(59% - 13% * var(--lake-rise) + var(--lake-offset, 0%));
+    transform: translate(-50%, -50%);
+    width: 52px;
+    height: 52px;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    &:focus-visible {
+        outline: 2px solid #ffdc94;
+        outline-offset: 1px;
+    }
+
+    @media (hover: hover) {
+        &:hover { background: radial-gradient(#ffe69828, transparent 71%); }
+    }
+}

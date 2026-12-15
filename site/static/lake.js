@@ -3,6 +3,7 @@
     if (!scene) return;
 
     const header = scene.parentElement;
+    const toggle = header.querySelector(".lake-toggle");
     const sun = scene.querySelector(".lake-sun ellipse");
     const water = scene.querySelector(".lake-water");
     const meteor = scene.querySelector(".lake-meteor");
@@ -53,6 +54,7 @@
         frame = 0;
         const { top, height } = header.getBoundingClientRect();
         const distance = Math.min(1, Math.max(0, -top / height));
+        toggle.style.setProperty("--lake-offset", `${distance * 16}%`);
         scene.style.setProperty("--lake-scroll", `${distance * 200}px`);
     }
 
@@ -61,9 +63,14 @@
     }
 
     function fitSun() {
-        const { width, height } = scene.getBoundingClientRect();
+        const { left, width, height } = scene.getBoundingClientRect();
         // The illustration stretches to fit the masthead. Keep the sun circular.
-        if (width > 0) sun.setAttribute("rx", 18 * (height / 200) / (width / 900));
+        if (!width) return;
+        const aspect = (height / 200) / (width / 900);
+        sun.setAttribute("rx", 18 * aspect);
+        scene.style.setProperty("--lake-aspect", aspect);
+        const x = left - header.getBoundingClientRect().left + width * (783 / 900);
+        toggle.style.setProperty("--lake-x", `${x}px`);
         queueParallax();
     }
 
@@ -104,10 +111,40 @@
             cancelAnimationFrame(frame);
             frame = 0;
             meteorAnimation?.cancel();
-            if (motion.matches) scene.style.removeProperty("--lake-scroll");
+            if (motion.matches) {
+                scene.style.removeProperty("--lake-scroll");
+                toggle.style.removeProperty("--lake-offset");
+            }
         }
     }
 
+    function setSunset(night) {
+        document.documentElement.classList.toggle("lake-sunset", night);
+        toggle.setAttribute("aria-label", night ? "Bring back the sun" : "Set the sun");
+    }
+
+    setSunset(document.documentElement.classList.contains("lake-sunset"));
+    toggle.addEventListener("click", () => {
+        const night = !document.documentElement.classList.contains("lake-sunset");
+        header.classList.add("lake-interactive");
+        setSunset(night);
+        try {
+            sessionStorage.setItem("lake-sunset", night ? "1" : "0");
+        } catch {
+            // Storage may be disabled or full.
+        }
+    });
+    window.addEventListener("pageshow", event => {
+        if (!event.persisted) return;
+        // A page restored from the back/forward cache may have an older sky.
+        header.classList.remove("lake-interactive");
+        try {
+            setSunset(sessionStorage.getItem("lake-sunset") === "1");
+        } catch {
+            // Keep the restored scene.
+        }
+    });
+    toggle.hidden = false;
     new ResizeObserver(fitSun).observe(scene);
     new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
